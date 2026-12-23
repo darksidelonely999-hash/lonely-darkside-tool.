@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="sw">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LONELY DARKSIDE Password Checker</title>
+<body style="background:#000;color:#0f0;font-family:monospace;padding:16px">
+<h2>LONELY DARKSIDE<br>PASSWORD CHECKER</h2>
+<input id="p" type="password" placeholder="Andika password ya majaribio" style="width:100%;padding:12px">
+<pre id="o" style="white-space:pre-wrap"></pre>
+<script>
+const p=document.getElementById('p'), o=document.getElementById('o');
+p.oninput=()=>{
+  const v=p.value;
+  if(!v){o.textContent='';return}
+  let pool=0;
+  if(/[a-z]/.test(v))pool+=26;
+  if(/[A-Z]/.test(v))pool+=26;
+  if(/[0-9]/.test(v))pool+=10;
+  if(/[^a-zA-Z0-9]/.test(v))pool+=33;
+  let bits=Math.round(v.length*Math.log2(pool));
+  const weak=/^(\d+|password.*|qwerty.*|(.)\2+)$/i.test(v);
+  if(weak)bits=Math.min(bits,20);
+  const level=bits<40?'DHAIFU':bits<70?'WASTANI':'IMARA';
+  o.textContent=`Urefu: ${v.length}\nAlama (makadirio): ${bits} bits\nKiwango: ${level}\n\nUshauri: tumia herufi 12+ na usirudie password moja kwenye akaunti nyingi.`;
+};
+</script>
+</body>
+</html>
