@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LONELY DARKSIDE WhatsApp Ban Checker</title>
+<style>
+body{background:#0b0b10;color:#fff;font-family:monospace;max-width:600px;margin:auto;padding:16px}
+h1{color:#f0f;font-size:20px}h3,a{color:#0ff}
+input,textarea,button{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:8px;border:1px solid #444;background:#171720;color:#fff;font:inherit}
+button{border-color:#f0f}
+label{display:block;color:#ff0}label input{width:auto}
+pre{white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<a href="./">← Password Checker</a>
+<h1>LONELY DARKSIDE<br>WHATSAPP BAN CHECKER v1.0</h1>
+<p style="color:#ff0">Haigundui ban ya namba za watu wengine. WhatsApp haina API ya umma kwa hilo.</p>
+
+<h3>Namba moja</h3>
+<input id="num" type="tel" placeholder="+255...">
+<label><input id="proof" type="checkbox"> Ni akaunti YANGU na WhatsApp imeonyesha tangazo la kuzuiwa</label>
+<button onclick="single()">Kagua</button>
+
+<h3>Namba nyingi (hadi 200)</h3>
+<textarea id="bulk" rows="4" placeholder="Namba moja kila mstari"></textarea>
+<input type="file" accept=".txt" onchange="load(this)">
+<button onclick="many()">Kagua zote</button>
+<pre id="out"></pre>
+
+<h3>Historia</h3>
+<input id="q" placeholder="Tafuta..." oninput="show()">
+<pre id="hist"></pre>
+<button onclick="save('csv')">Pakua CSV</button>
+<button onclick="save('txt')">Pakua TXT</button>
+<button onclick="wipe()">Futa historia</button>
+<p>Developer: LONELY DARKSIDE. Historia inabaki kwenye browser yako tu.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1/bundle/libphonenumber-min.js"></script>
+<script>
+const $=id=>document.getElementById(id), KEY='ld_history';
+let H=[];
+try{H=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+
+function check(n,proof){
+  const p=libphonenumber.parsePhoneNumberFromString(n);
+  const ok=p&&p.isValid();
+  const status=!ok?'INVALID NUMBER':proof?'CONFIRMED RESTRICTED':'UNKNOWN STATUS';
+  const method=!ok?'Uhakiki wa muundo':proof?'Tangazo uliloripoti mwenyewe':'Muundo sahihi; hali haijathibitishwa';
+  return {number:ok?p.number:n,status,method,date:new Date().toLocaleString()};
+}
+function add(list){
+  H=list.concat(H).slice(0,1000);
+  try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}
+  $('out').textContent=list.map(line).join('\n');
+  show();
+}
+const line=r=>`${r.number} | ${r.status} | ${r.method} | ${r.date}`;
+function single(){
+  const n=$('num').value.trim();
+  if(n)add([check(n,$('proof').checked)]);
+  $('proof').checked=false;
+}
+function many(){
+  const a=$('bulk').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,200);
+  if(!a.length)return;
+  const r=a.map(n=>check(n,false));
+  add(r);
+  const bad=r.filter(x=>x.status==='INVALID NUMBER').length;
+  $('out').textContent+=`\n\nJumla: ${r.length} | Sahihi: ${r.length-bad} | Si sahihi: ${bad}`;
+}
+function load(el){
+  if(el.files[0])el.files[0].text().then(t=>$('bulk').value=t);
+}
+function show(){
+  const q=$('q').value;
+  const count=s=>H.filter(r=>r.status===s).length;
+  $('hist').textContent=`Zote: ${H.length} | Restricted: ${count('CONFIRMED RESTRICTED')} | Unknown: ${count('UNKNOWN STATUS')} | Invalid: ${count('INVALID NUMBER')}\n\n`+H.filter(r=>line(r).includes(q)).map(line).join('\n');
+}
+function save(type){
+  const cell=v=>'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"';
+  const text=type==='csv'
+    ?'number,status,method,date\n'+H.map(r=>[r.number,r.status,r.method,r.date].map(cell).join(',')).join('\n')
+    :H.map(line).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text]));
+  a.download='report.'+type;
+  a.click();
+}
+function wipe(){
+  if(confirm('Futa historia yote?')){
+    H=[];
+    try{localStorage.removeItem(KEY)}catch(e){}
+    $('out').textContent='';
+    show();
+  }
+}
+show();
+</script>
+</body>
+</html>
